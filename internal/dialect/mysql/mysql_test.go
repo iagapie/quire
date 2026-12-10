@@ -236,13 +236,22 @@ func TestTableSize(t *testing.T) {
 		t.Run(d.info.Label, func(t *testing.T) {
 			db := open(t, d, testProfile(env))
 			ctx := t.Context()
-			for _, q := range []string{"DROP TABLE IF EXISTS sized", "CREATE TABLE sized (id INT PRIMARY KEY, name VARCHAR(50), INDEX sized_name (name))",
-				"INSERT INTO sized VALUES (1, 'a'), (2, 'b'), (3, 'c')", "ANALYZE TABLE sized"} {
+			// Query, not Exec: ANALYZE TABLE returns rows.
+			run := func(q string) {
 				rows, err := db.QueryContext(ctx, q)
 				if err != nil {
 					t.Fatalf("%s: %v", q, err)
 				}
-				_ = rows.Close()
+				defer func() { _ = rows.Close() }()
+				for rows.Next() {
+				}
+				if err := rows.Err(); err != nil {
+					t.Fatalf("%s: %v", q, err)
+				}
+			}
+			for _, q := range []string{"DROP TABLE IF EXISTS sized", "CREATE TABLE sized (id INT PRIMARY KEY, name VARCHAR(50), INDEX sized_name (name))",
+				"INSERT INTO sized VALUES (1, 'a'), (2, 'b'), (3, 'c')", "ANALYZE TABLE sized"} {
+				run(q)
 			}
 			t.Cleanup(func() { _, _ = db.ExecContext(context.Background(), "DROP TABLE IF EXISTS sized") })
 			s, err := d.TableSize(ctx, db, "shop", "", "sized")

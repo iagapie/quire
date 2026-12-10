@@ -59,14 +59,19 @@ WHERE database_name = ? AND table_name = ? AND stat_name = 'size'`, database, ta
 		return out, nil // no privileges on the mysql schema, or not InnoDB statistics
 	}
 	defer func() { _ = stats.Close() }()
-	for stats.Next() {
+	var scanErr error
+	for scanErr == nil && stats.Next() {
 		var name string
 		var b int64
-		if err := stats.Scan(&name, &b); err != nil {
-			return out, nil
+		if scanErr = stats.Scan(&name, &b); scanErr == nil {
+			if i, ok := pos[name]; ok {
+				out.Indexes[i].Bytes = b
+			}
 		}
-		if i, ok := pos[name]; ok {
-			out.Indexes[i].Bytes = b
+	}
+	if scanErr != nil || stats.Err() != nil {
+		for i := range out.Indexes {
+			out.Indexes[i].Bytes = -1 // sizes are all or nothing
 		}
 	}
 	return out, nil
