@@ -56,6 +56,7 @@ import { useTheme, type ThemePref } from '../lib/theme'
 import { IconButton, Kbd, Spinner, Tip, type MenuEntry } from './ui'
 import { Message, Row, markedIn, same, useSel } from './tree'
 import { confirmAction } from './Confirm'
+import { SizeCard } from './SizeCard'
 import { openLibrary } from './Library'
 
 /** Tables of a schema in tree order. */
@@ -143,7 +144,7 @@ export function Sidebar() {
             onKeyDown={(e) => e.key === 'Escape' && setFilter('')}
             placeholder="Filter databases & tables"
             spellCheck={false}
-            className="h-7 w-full rounded-md border border-transparent bg-sunken pr-7 pl-7 text-xs text-fg placeholder:text-faint focus:border-accent focus:outline-none"
+            className="h-7 w-full rounded-lg border border-line bg-sunken pr-7 pl-7 text-xs text-fg shadow-[inset_0_1px_2px_rgb(0_0_0/0.06)] transition-[background-color,border-color,box-shadow] duration-200 placeholder:text-faint focus:border-accent focus:bg-raised focus:ring-3 focus:ring-accent-soft focus:outline-none"
           />
           {filter && (
             <button className="absolute top-1/2 right-1.5 -translate-y-1/2 text-faint hover:text-fg" onClick={() => setFilter('')} aria-label="Clear filter">
@@ -236,7 +237,13 @@ function ThemeSwitch() {
   const pref = useTheme((s) => s.pref)
   const setPref = useTheme((s) => s.setPref)
   return (
-    <div role="radiogroup" aria-label="Appearance" className="flex h-6.5 items-center rounded-md border border-line bg-sunken p-0.5">
+    <div role="radiogroup" aria-label="Appearance" className="relative flex h-7 items-center rounded-lg border border-line bg-sunken p-0.5 shadow-[inset_0_1px_2px_rgb(0_0_0/0.06)]">
+      {/* A drop of glass that slides (and overshoots a little) to the chosen theme. */}
+      <span
+        aria-hidden
+        className="liquid-on absolute top-0.5 bottom-0.5 left-0.5 w-7 rounded-md transition-[translate] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+        style={{ translate: `${THEMES.findIndex((t) => t.value === pref) * 28}px 0` }}
+      />
       {THEMES.map((t) => (
         <Tip key={t.value} label={t.label} side="top">
           <button
@@ -245,8 +252,8 @@ function ThemeSwitch() {
             aria-label={t.label}
             onClick={() => setPref(t.value)}
             className={cn(
-              'flex h-full w-7 items-center justify-center rounded transition-colors',
-              pref === t.value ? 'bg-raised text-fg shadow-xs' : 'text-faint hover:text-fg',
+              'relative flex h-full w-7 items-center justify-center rounded-md transition-colors duration-300',
+              pref === t.value ? 'text-fg' : 'text-faint hover:text-fg',
             )}
           >
             {t.icon}
@@ -673,6 +680,17 @@ function ObjectNode({ sessionId, db, schema, info, obj, depth }: { sessionId: st
           </span>
         }
         title={`${name}${obj.comment ? ` — ${obj.comment}` : ''}${isTable ? ` · double-click to open, ${isMac ? '⌘' : 'Ctrl'}-click to select several` : ''}`}
+        card={
+          isTable || obj.kind === 'matview' ? (
+            <SizeCard
+              cacheKey={k}
+              load={() => Connections.GetTableSize(sessionId, db, schema, obj.name)}
+              name={obj.name}
+              subtitle={obj.comment ? `${name} — ${obj.comment}` : name}
+              hint={`Double-click to open${isTable ? ` · ${isMac ? '⌘' : 'Ctrl'}-click to select several` : ''}`}
+            />
+          ) : undefined
+        }
         marked={isMarked}
         onPick={isTable ? (e) => pickTable(sessionId, db, schema, obj.name, k, e) : undefined}
         onSelectAll={isTable ? () => markAll(sessionId, db, schema) : undefined}

@@ -487,6 +487,44 @@ func (s *Session) ListCollections(ctx context.Context, db string) ([]Collection,
 	return out, nil
 }
 
+// CollectionSize returns the on-disk size of a collection and of each of its indexes.
+func (s *Session) CollectionSize(ctx context.Context, db, coll string) (dialect.TableSize, error) {
+	var st bson.M
+	if err := s.Client.Database(db).RunCommand(ctx, bson.D{{Key: "collStats", Value: coll}}).Decode(&st); err != nil {
+		return dialect.TableSize{}, err
+	}
+	out := dialect.TableSize{
+		Rows:       statNum(st["count"]),
+		DataBytes:  statNum(st["storageSize"]),
+		IndexBytes: statNum(st["totalIndexSize"]),
+		TotalBytes: statNum(st["totalSize"]),
+	}
+	if out.TotalBytes < 0 && out.DataBytes >= 0 && out.IndexBytes >= 0 {
+		out.TotalBytes = out.DataBytes + out.IndexBytes // servers before 4.4 have no totalSize
+	}
+	if sizes, ok := st["indexSizes"].(bson.M); ok {
+		for name, v := range sizes {
+			out.Indexes = append(out.Indexes, dialect.IndexSize{Name: name, Bytes: statNum(v)})
+		}
+		slices.SortFunc(out.Indexes, func(a, b dialect.IndexSize) int { return strings.Compare(a.Name, b.Name) })
+	}
+	return out, nil
+}
+
+// statNum reads a collStats number, which servers send as int32, int64 or double; -1
+// when it is missing.
+func statNum(v any) int64 {
+	switch n := v.(type) {
+	case int32:
+		return int64(n)
+	case int64:
+		return n
+	case float64:
+		return int64(n)
+	}
+	return -1
+}
+
 // Index describes an index.
 type Index struct {
 	Name   string `json:"name"`

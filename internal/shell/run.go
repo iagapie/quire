@@ -352,8 +352,8 @@ func lineOf(s string, offset int) int {
 
 func errorLine(err error) int {
 	var list parser.ErrorList
-	if errors.As(err, &list) && len(list) > 0 {
-		return list[0].Position.Line
+	if errors.As(err, &list) && len(list) > 0 && list[0].File != nil {
+		return list[0].File.Position(list[0].Offset).Line
 	}
 	return 0
 }

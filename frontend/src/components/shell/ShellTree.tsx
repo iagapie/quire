@@ -6,6 +6,7 @@ import { keys, useStore } from '../../lib/store'
 import { collectionScript, openCollection, openDocExport, openDocImport, openDocIndex, openShell } from '../../lib/shell/ui'
 import { cn, copyText, isMac } from '../../lib/utils'
 import { confirmAction } from '../Confirm'
+import { SizeCard } from '../SizeCard'
 import { Spinner, type MenuEntry } from '../ui'
 import { Message, Row, markedIn, same, useSel } from '../tree'
 
@@ -196,6 +197,17 @@ function CollectionNode({ sessionId, db, coll, view }: { sessionId: string; db: 
         icon={view ? <Eye size={14} /> : <Table2 size={14} />}
         label={coll}
         title={`${db}.${coll} — double-click to open, ${isMac ? '⌘' : 'Ctrl'}-click to select several`}
+        card={
+          view ? undefined : (
+            <SizeCard
+              cacheKey={k}
+              load={() => Shell.CollectionSize(sessionId, db, coll)}
+              name={coll}
+              subtitle={`${db}.${coll}`}
+              hint={`Double-click to open · ${isMac ? '⌘' : 'Ctrl'}-click to select several`}
+            />
+          )
+        }
         marked={isMarked}
         onPick={(e) => pickCollection(sessionId, db, coll, k, e)}
         onSelectAll={() => markAll(sessionId, db)}

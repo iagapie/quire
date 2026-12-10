@@ -99,6 +99,17 @@ func (c *Connections) GetTable(ctx context.Context, sessionID, database, schema,
 	})
 }
 
+// GetTableSize returns the storage of a table and of each of its indexes.
+func (c *Connections) GetTableSize(ctx context.Context, sessionID, database, schema, table string) (dialect.TableSize, error) {
+	return catalog(ctx, c, sessionID, database, func(ctx context.Context, s *session.Session, q dialect.Querier) (dialect.TableSize, error) {
+		sz, ok := s.Driver.(dialect.TableSizer)
+		if !ok {
+			return dialect.TableSize{}, dialect.ErrUnsupported
+		}
+		return sz.TableSize(ctx, q, database, schema, table)
+	})
+}
+
 // GetDDL returns the definition of an object.
 func (c *Connections) GetDDL(ctx context.Context, sessionID, database, schema string, obj dialect.Object) (string, error) {
 	return catalog(ctx, c, sessionID, database, func(ctx context.Context, s *session.Session, q dialect.Querier) (string, error) {

@@ -114,10 +114,10 @@ export function Workspace() {
 
   return (
     <div className="flex h-full min-w-0 flex-col bg-bg">
-      <div ref={strip} className={cn('drag scroll-x flex h-[38px] shrink-0 items-end gap-px border-b border-line bg-panel pr-2', sidebarCollapsed && trafficLights ? 'pl-21' : sidebarCollapsed ? 'pl-2' : 'pl-1')} role="tablist">
+      <div ref={strip} className={cn('drag scroll-x flex h-[38px] shrink-0 items-center gap-1 border-b border-line bg-panel pr-2', sidebarCollapsed && trafficLights ? 'pl-21' : sidebarCollapsed ? 'pl-2' : 'pl-1')} role="tablist">
         {sidebarCollapsed && (
           // Sits right of the window buttons while the sidebar is hidden.
-          <IconButton label={<span>Show sidebar <Kbd>{mod}B</Kbd></span>} className="no-drag sticky left-0 z-20 mr-1 mb-0.5 bg-panel" onClick={toggleSidebar}>
+          <IconButton label={<span>Show sidebar <Kbd>{mod}B</Kbd></span>} className="no-drag sticky left-0 z-20 mr-1 bg-panel" onClick={toggleSidebar}>
             <PanelLeftOpen size={16} />
           </IconButton>
         )}
@@ -231,13 +231,12 @@ function TabItem({
         title={`${profile?.name ?? ''} · ${[t.database, t.schema || t.docIndex?.collection].filter(Boolean).join('.')}${t.filePath ? ` · ${t.filePath}` : ''}${t.tx?.open ? ' · transaction open' : ''}`}
         style={{ transform: CSS.Translate.toString(transform), transition }}
         className={cn(
-          'no-drag group relative flex h-8 max-w-60 min-w-28 shrink-0 items-center gap-2 rounded-t-lg pr-1.5 pl-3 text-xs',
-          isActive ? 'bg-bg text-fg shadow-[0_0_0_1px_var(--line)]' : 'text-muted hover:bg-hover hover:text-fg',
-          isDragging && 'z-10 cursor-grabbing bg-raised opacity-90 shadow-lg',
+          'liquid no-drag group flex h-7 max-w-60 min-w-28 shrink-0 items-center gap-2 overflow-hidden rounded-lg pr-1.5 pl-3 text-xs',
+          isActive ? 'liquid-on text-fg' : 'text-muted hover:bg-hover hover:text-fg',
+          isDragging && 'glass z-10 cursor-grabbing opacity-90',
         )}
       >
-        {isActive && !isDragging && <span className="absolute inset-x-0 -bottom-px h-px bg-bg" />}
-        <span className="absolute inset-x-2 top-0 h-0.5 rounded-b" style={{ background: profile?.color || (isActive ? 'var(--accent)' : 'transparent') }} />
+        <span className="absolute inset-x-3 top-0 h-0.5 rounded-b" style={{ background: profile?.color || (isActive ? 'var(--accent)' : 'transparent') }} />
         {t.kind === 'ddl' ? (
           <FileCode2 size={12} className="shrink-0 opacity-70" />
         ) : t.kind === 'index' || t.kind === 'docindex' ? (

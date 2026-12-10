@@ -461,6 +461,28 @@ type ForeignKeys interface {
 	ForeignKeys(ctx context.Context, q Querier, database, schema string) ([]ForeignKey, error)
 }
 
+// TableSize is the storage a table (or collection) takes. Every count is -1 when the
+// database does not report it.
+type TableSize struct {
+	Rows       int64       `json:"rows"`
+	TotalBytes int64       `json:"totalBytes"`
+	DataBytes  int64       `json:"dataBytes"`
+	IndexBytes int64       `json:"indexBytes"`
+	Indexes    []IndexSize `json:"indexes"`
+}
+
+// IndexSize is the storage one index takes; Bytes is -1 when unknown.
+type IndexSize struct {
+	Name  string `json:"name"`
+	Bytes int64  `json:"bytes"`
+}
+
+// TableSizer is implemented by drivers that report the size of a table and of each
+// of its indexes.
+type TableSizer interface {
+	TableSize(ctx context.Context, q Querier, database, schema, table string) (TableSize, error)
+}
+
 // ColumnPairs reads rows of (table, column) into a map, keeping the column order.
 func ColumnPairs(ctx context.Context, q Querier, query string, args ...any) (map[string][]string, error) {
 	rows, err := q.QueryContext(ctx, query, args...)

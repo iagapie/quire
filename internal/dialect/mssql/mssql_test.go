@@ -207,3 +207,27 @@ func TestSyntax(t *testing.T) {
 		t.Errorf("strip = %q", got)
 	}
 }
+
+func TestTableSize(t *testing.T) {
+	d := &Driver{}
+	db, err := d.Open(t.Context(), testProfile(t), "", dialect.Network{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	ctx := t.Context()
+	for _, q := range []string{"DROP TABLE IF EXISTS dbo.sized", "CREATE TABLE dbo.sized (id INT PRIMARY KEY, name NVARCHAR(50))", "CREATE INDEX sized_name ON dbo.sized (name)",
+		"INSERT INTO dbo.sized VALUES (1, 'a'), (2, 'b')"} {
+		if _, err := db.ExecContext(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	t.Cleanup(func() { _, _ = db.ExecContext(context.Background(), "DROP TABLE IF EXISTS dbo.sized") })
+	s, err := d.TableSize(ctx, db, "", "dbo", "sized")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Rows != 2 || s.DataBytes <= 0 || s.IndexBytes <= 0 || s.TotalBytes != s.DataBytes+s.IndexBytes || len(s.Indexes) != 2 || s.Indexes[1].Name != "sized_name" {
+		t.Errorf("size = %+v", s)
+	}
+}

@@ -7,6 +7,7 @@
   --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
 
   --color-bg: var(--bg);
+  --color-bg-solid: var(--bg-solid);
   --color-panel: var(--panel);
   --color-sunken: var(--sunken);
   --color-raised: var(--raised);
@@ -34,24 +35,42 @@
 }
 
 :root {
-  --bg: #fbfbfc;
-  --panel: #ffffff;
-  --sunken: #f4f4f6;
-  --raised: #ffffff;
-  --hover: rgb(0 0 0 / 0.045);
-  --active: rgb(0 0 0 / 0.08);
-  --line: #e7e7eb;
-  --line-strong: #d4d4da;
+  /* Liquid glass: translucent surfaces over an ambient backdrop. --bg-solid is for
+     sticky cells, which must hide what scrolls under them. */
+  --ambient:
+    radial-gradient(70vw 60vh at 0% 0%, rgb(16 185 129 / 0.34), transparent 70%),
+    radial-gradient(60vw 55vh at 100% 0%, rgb(59 130 246 / 0.28), transparent 70%),
+    radial-gradient(70vw 70vh at 75% 110%, rgb(139 92 246 / 0.26), transparent 70%),
+    radial-gradient(50vw 50vh at 10% 100%, rgb(245 158 11 / 0.16), transparent 70%),
+    #e9edf2;
+  --bg: rgb(255 255 255 / 0.52);
+  --bg-solid: #f8f9fb;
+  --panel: rgb(255 255 255 / 0.42);
+  --sunken: rgb(15 23 42 / 0.045);
+  --raised: rgb(255 255 255 / 0.74);
+  --hover: rgb(15 23 42 / 0.05);
+  --active: rgb(15 23 42 / 0.085);
+  --line: rgb(15 23 42 / 0.09);
+  --line-strong: rgb(15 23 42 / 0.15);
   --fg: #18181b;
-  --muted: #5f5f6b;
-  --faint: #9a9aa6;
+  --muted: #555561;
+  --faint: #8e8e9a;
   --accent: #0d9f6e;
   --accent-fg: #ffffff;
-  --accent-soft: rgb(13 159 110 / 0.12);
+  --accent-soft: rgb(13 159 110 / 0.13);
   --danger: #dc2626;
   --danger-soft: rgb(220 38 38 / 0.1);
   --warn: #d97706;
   --ok: #10b981;
+
+  --glass-blur: blur(22px) saturate(185%);
+  --glass-edge: rgb(255 255 255 / 0.8);
+  --glass-shine: inset 0 1px 0 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  --glass-shadow: 0 12px 32px -10px rgb(15 23 42 / 0.22), 0 2px 6px -2px rgb(15 23 42 / 0.08);
+  --sheen: rgb(255 255 255 / 0.65);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ripple: color-mix(in srgb, var(--accent) 30%, transparent);
+  --ripple-rim: color-mix(in srgb, var(--accent) 55%, transparent);
 
   --syn-key: #7c3aed;
   --syn-string: #0f766e;
@@ -63,24 +82,36 @@
 }
 
 .dark {
-  --bg: #161618;
-  --panel: #1c1c1f;
-  --sunken: #131315;
-  --raised: #242428;
-  --hover: rgb(255 255 255 / 0.05);
-  --active: rgb(255 255 255 / 0.09);
-  --line: #2a2a2f;
-  --line-strong: #38383e;
+  --ambient:
+    radial-gradient(70vw 60vh at 0% 0%, rgb(52 211 153 / 0.22), transparent 70%),
+    radial-gradient(60vw 55vh at 100% 0%, rgb(96 165 250 / 0.2), transparent 70%),
+    radial-gradient(70vw 70vh at 75% 110%, rgb(167 139 250 / 0.22), transparent 70%),
+    radial-gradient(50vw 50vh at 10% 100%, rgb(251 191 36 / 0.09), transparent 70%),
+    #0b0c10;
+  --bg: rgb(18 18 23 / 0.5);
+  --bg-solid: #16171b;
+  --panel: rgb(30 31 38 / 0.42);
+  --sunken: rgb(255 255 255 / 0.045);
+  --raised: rgb(40 41 50 / 0.74);
+  --hover: rgb(255 255 255 / 0.065);
+  --active: rgb(255 255 255 / 0.105);
+  --line: rgb(255 255 255 / 0.085);
+  --line-strong: rgb(255 255 255 / 0.14);
   --fg: #ececef;
-  --muted: #a0a0ab;
-  --faint: #6b6b76;
+  --muted: #a5a5b0;
+  --faint: #6f6f7a;
   --accent: #34d399;
   --accent-fg: #062b1e;
-  --accent-soft: rgb(52 211 153 / 0.14);
+  --accent-soft: rgb(52 211 153 / 0.15);
   --danger: #f87171;
-  --danger-soft: rgb(248 113 113 / 0.12);
+  --danger-soft: rgb(248 113 113 / 0.13);
   --warn: #fbbf24;
   --ok: #34d399;
+
+  --glass-edge: rgb(255 255 255 / 0.15);
+  --glass-shine: inset 0 1px 0 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  --glass-shadow: 0 14px 38px -10px rgb(0 0 0 / 0.6), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --sheen: rgb(255 255 255 / 0.16);
 
   --syn-key: #c4a7ff;
   --syn-string: #7dd3c0;
@@ -100,7 +131,8 @@ body,
 }
 
 body {
-  background: var(--bg);
+  background: var(--ambient);
+  background-attachment: fixed;
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: 13px;
@@ -300,4 +332,264 @@ button {
 .col-resizer:hover::after,
 .col-resizer.is-active::after {
   background: var(--accent);
+}
+
+/* ───────────────────────── Liquid glass ───────────────────────── */
+
+/* Chrome surfaces (sidebar, tab strips, toolbars, headers, cards) are frosted glass. */
+.bg-panel,
+.bg-raised,
+.glass {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+/* Sticky cells over scrolling content stay (nearly) opaque so nothing shows through. */
+.sticky.bg-bg {
+  background-color: var(--bg-solid);
+}
+.sticky.bg-panel {
+  background-color: color-mix(in srgb, var(--bg-solid) 90%, transparent);
+}
+
+/* Components: utilities (sticky, absolute, bg-*) on the same element still win. */
+@layer components {
+  .glass {
+    background: var(--raised);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shine), var(--glass-shadow);
+  }
+  /* Floating layers (menus, tooltips, popovers, dialogs) lift off with a thicker rim. */
+  .glass-float {
+    background: var(--raised);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shine), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    backdrop-filter: blur(28px) saturate(190%);
+  }
+
+  /* A light that follows the pointer across buttons and rows (see lib/liquid.ts), and a
+     springy press. */
+  .liquid {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden; /* keeps ripples inside the shape */
+    transition:
+      background-color 160ms,
+      color 160ms,
+      box-shadow 200ms,
+      transform 260ms var(--spring);
+  }
+  .liquid::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 50%), var(--sheen), transparent 65%);
+    transition: opacity 220ms;
+  }
+  .liquid:hover::before {
+    opacity: 1;
+  }
+  /* On solid colour the light is a glint, not a wash. */
+  .liquid.bg-accent:hover::before,
+  .liquid.bg-danger:hover::before {
+    opacity: 0.35;
+  }
+  .liquid:active:not(:disabled) {
+    transform: scale(0.95);
+    transition-duration: 90ms;
+  }
+  /* Buttons wobble like a drop when the pointer reaches them, and again when released
+     (the press stops the wobble, so letting go starts it over). */
+  button.liquid:hover:not(:disabled) {
+    animation: liquid-jelly 560ms ease-out;
+  }
+  button.liquid:active:not(:disabled) {
+    animation: none;
+    transform: scale(0.93);
+  }
+  /* The ripple a press drops (lib/liquid.ts): a soft disc with a brighter rim that
+     spreads out and fades like a ring on water. */
+  .liquid-ripple {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, var(--ripple) 0%, var(--ripple) 40%, transparent 71%);
+    box-shadow: inset 0 0 0 1.5px var(--ripple-rim);
+    animation: liquid-ripple 700ms cubic-bezier(0.2, 0.75, 0.3, 1) forwards;
+  }
+  .bg-accent > .liquid-ripple,
+  .bg-danger > .liquid-ripple {
+    --ripple: rgb(255 255 255 / 0.4);
+    --ripple-rim: rgb(255 255 255 / 0.5);
+  }
+  /* Wide rows only give a little. */
+  [role='treeitem'].liquid:active,
+  [role='tab'].liquid:active {
+    transform: scale(0.985);
+  }
+  /* A selected pill: glass raised out of the surface. */
+  .liquid-on {
+    background: var(--raised);
+    box-shadow: var(--glass-shine), 0 1px 3px rgb(0 0 0 / 0.08), 0 4px 12px -6px rgb(0 0 0 / 0.18);
+  }
+}
+
+@keyframes liquid-jelly {
+  0% {
+    transform: scale(1);
+  }
+  28% {
+    transform: scale(1.08, 0.92);
+  }
+  52% {
+    transform: scale(0.96, 1.05);
+  }
+  74% {
+    transform: scale(1.02, 0.98);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes liquid-ripple {
+  from {
+    transform: scale(0);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Floating layers drop in like a bead of liquid and settle, then dissolve. */
+@keyframes liquid-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.86, 0.8);
+    filter: blur(8px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.03, 1.05);
+    filter: blur(0);
+  }
+  78% {
+    transform: scale(0.99, 0.98);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes liquid-out {
+  to {
+    opacity: 0;
+    transform: scale(0.92, 0.88);
+    filter: blur(6px);
+  }
+}
+.liquid-pop {
+  transform-origin: var(
+    --radix-tooltip-content-transform-origin,
+    var(--radix-dropdown-menu-content-transform-origin, var(--radix-context-menu-content-transform-origin, center))
+  );
+}
+.liquid-pop[data-state='open'],
+.liquid-pop[data-state='delayed-open'],
+.liquid-pop[data-state='instant-open'] {
+  animation: liquid-in 420ms var(--spring) both;
+}
+.liquid-pop[data-state='closed'] {
+  animation: liquid-out 140ms ease-in both;
+}
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+}
+.liquid-overlay[data-state='open'] {
+  animation: overlay-in 260ms ease-out both;
+}
+.liquid-overlay[data-state='closed'] {
+  animation: liquid-out 160ms ease-in both;
+}
+
+/* Size bars fill like liquid poured in, with a moving highlight on top. */
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.liquid-bar {
+  transform-origin: left;
+  animation: bar-fill 700ms var(--spring) both;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.45), transparent 60%);
+}
+
+/* Toasts are glass too. */
+[data-sonner-toast][data-styled='true'] {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+}
+
+/* Theme change: the new theme rises over the old one like water, with a lighter
+   front wave running ahead of it. Runs in a view transition (lib/theme.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  -webkit-mask-image: var(--wave-front), var(--wave);
+  mask-image: var(--wave-front), var(--wave);
+  -webkit-mask-size: 200vw 300vh;
+  mask-size: 200vw 300vh;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  animation: liquid-rise 1150ms cubic-bezier(0.65, 0, 0.3, 1) both;
+}
+:root {
+  /* Two periods of a wave across 200 units; filled below y=100 of 300. */
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 100 Q25 93 50 100 T100 100 T150 100 T200 100 V300 H0Z'/%3E%3C/svg%3E");
+  --wave-front: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300' preserveAspectRatio='none'%3E%3Cpath fill-opacity='0.45' d='M0 100 Q25 107 50 100 T100 100 T150 100 T200 100 V300 H0Z'/%3E%3C/svg%3E");
+}
+@keyframes liquid-rise {
+  from {
+    -webkit-mask-position:
+      -50vw 1vh,
+      0 5vh;
+    mask-position:
+      -50vw 1vh,
+      0 5vh;
+  }
+  to {
+    -webkit-mask-position:
+      50vw -110vh,
+      -100vw -105vh;
+    mask-position:
+      50vw -110vh,
+      -100vw -105vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid,
+  .liquid-pop,
+  .liquid-overlay,
+  .liquid-bar {
+    animation: none !important;
+    transition: none;
+  }
+  .liquid:active:not(:disabled),
+  button.liquid:active:not(:disabled) {
+    transform: none;
+  }
 }

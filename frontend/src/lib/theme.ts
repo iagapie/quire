@@ -33,7 +33,15 @@ export function useThemeSync() {
   const dark = useTheme(isDark)
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark)
+    const root = document.documentElement
+    // The first paint, and reduced motion, switch at once; later the new theme rises
+    // over the old one (::view-transition-new(root) in index.css).
+    const animate = root.dataset.themed && 'startViewTransition' in document && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    root.dataset.themed = '1'
+    if (root.classList.contains('dark') === dark) return
+    const apply = () => root.classList.toggle('dark', dark)
+    if (animate) document.startViewTransition(apply)
+    else apply()
   }, [dark])
 
   useEffect(() => {

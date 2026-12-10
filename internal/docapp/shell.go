@@ -16,6 +16,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"github.com/iagapie/quire/internal/app"
+	"github.com/iagapie/quire/internal/dialect"
 	"github.com/iagapie/quire/internal/docsession"
 	"github.com/iagapie/quire/internal/shell"
 )
@@ -365,6 +366,18 @@ func (sh *Shell) ListIndexes(ctx context.Context, sessionID, db, coll string) ([
 	defer done()
 	return docsession.RetryRead(ctx, nil, func(ctx context.Context) ([]docsession.Index, error) {
 		return s.ListIndexes(ctx, db, coll)
+	})
+}
+
+// CollectionSize returns the size of a collection and of each of its indexes.
+func (sh *Shell) CollectionSize(ctx context.Context, sessionID, db, coll string) (dialect.TableSize, error) {
+	s, ctx, done, err := sh.begin(ctx, sessionID, "")
+	if err != nil {
+		return dialect.TableSize{}, err
+	}
+	defer done()
+	return docsession.RetryRead(ctx, nil, func(ctx context.Context) (dialect.TableSize, error) {
+		return s.CollectionSize(ctx, db, coll)
 	})
 }
 

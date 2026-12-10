@@ -28,6 +28,8 @@ export type {
   $Object as DbObject,
   Snippet,
   TableStat,
+  TableSize,
+  IndexSize,
 } from '../../bindings/github.com/iagapie/quire/internal/dialect'
 export type { Column, Edit, EditRequest, EditStatement, Page, Result, RunRequest, RunResult, TableInfo, TxState } from '../../bindings/github.com/iagapie/quire/internal/query'
 export { Mode } from '../../bindings/github.com/iagapie/quire/internal/query'

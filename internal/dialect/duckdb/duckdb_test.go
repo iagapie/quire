@@ -209,3 +209,24 @@ func TestInterrupt(t *testing.T) {
 		t.Errorf("connection lost after the interrupt: %v", err)
 	}
 }
+
+func TestTableSize(t *testing.T) {
+	db := open(t, profile.Profile{Database: Memory})
+	ctx := t.Context()
+	for _, q := range []string{`CREATE TABLE sized (id INTEGER PRIMARY KEY, name VARCHAR)`, `CREATE INDEX sized_name ON sized (name)`, `INSERT INTO sized SELECT i, 'n' || i FROM range(100) t(i)`} {
+		if _, err := db.ExecContext(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	var catalog string
+	if err := db.QueryRowContext(ctx, "SELECT current_database()").Scan(&catalog); err != nil {
+		t.Fatal(err)
+	}
+	s, err := (&Driver{}).TableSize(ctx, db, catalog, "main", "sized")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Rows < 0 || s.TotalBytes != -1 || s.DataBytes != -1 || s.IndexBytes != -1 || len(s.Indexes) != 2 || s.Indexes[1].Name != "sized_name" || s.Indexes[0].Bytes != -1 {
+		t.Errorf("size = %+v", s)
+	}
+}

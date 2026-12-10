@@ -230,3 +230,32 @@ func TestSyntax(t *testing.T) {
 		t.Errorf("upsert of keys only = %s", got)
 	}
 }
+
+func TestTableSize(t *testing.T) {
+	for env, d := range servers(t) {
+		t.Run(d.info.Label, func(t *testing.T) {
+			db := open(t, d, testProfile(env))
+			ctx := t.Context()
+			for _, q := range []string{"DROP TABLE IF EXISTS sized", "CREATE TABLE sized (id INT PRIMARY KEY, name VARCHAR(50), INDEX sized_name (name))",
+				"INSERT INTO sized VALUES (1, 'a'), (2, 'b'), (3, 'c')", "ANALYZE TABLE sized"} {
+				rows, err := db.QueryContext(ctx, q)
+				if err != nil {
+					t.Fatalf("%s: %v", q, err)
+				}
+				_ = rows.Close()
+			}
+			t.Cleanup(func() { _, _ = db.ExecContext(context.Background(), "DROP TABLE IF EXISTS sized") })
+			s, err := d.TableSize(ctx, db, "shop", "", "sized")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if s.DataBytes <= 0 || s.IndexBytes <= 0 || s.TotalBytes != s.DataBytes+s.IndexBytes {
+				t.Errorf("size = %+v", s)
+			}
+			if len(s.Indexes) != 2 || s.Indexes[0].Name != "PRIMARY" || s.Indexes[1].Name != "sized_name" {
+				t.Fatalf("indexes = %+v", s.Indexes)
+			}
+			t.Logf("%+v", s)
+		})
+	}
+}

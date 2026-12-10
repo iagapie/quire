@@ -71,8 +71,8 @@ describe('needsRebuild', () => {
 describe('formatBytes', () => {
   it.each([
     [512, '512 B'],
-    [2048, '2.0 KiB'],
-    [32768, '32 KiB'],
-    [5 * 1024 * 1024, '5.0 MiB'],
+    [2048, '2.0 KB'],
+    [32768, '32 KB'],
+    [5 * 1024 * 1024, '5.0 MB'],
   ])('%i → %s', (n, s) => expect(formatBytes(n)).toBe(s))
 })

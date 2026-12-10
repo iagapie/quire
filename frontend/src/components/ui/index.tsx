@@ -15,12 +15,13 @@ export const Button = forwardRef<
   <button
     ref={ref}
     className={cn(
-      'inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-45',
-      size === 'sm' ? 'h-6 px-2 text-xs' : 'h-7.5 px-3 text-[13px]',
-      variant === 'primary' && 'bg-accent text-accent-fg hover:brightness-110',
-      variant === 'secondary' && 'border border-line-strong bg-raised text-fg shadow-xs hover:bg-hover',
+      'liquid inline-flex items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap disabled:pointer-events-none disabled:opacity-45',
+      size === 'sm' ? 'h-6 px-2.5 text-xs' : 'h-7.5 px-3.5 text-[13px]',
+      variant === 'primary' &&
+        'bg-accent text-accent-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_6px_16px_-6px_var(--accent)] hover:brightness-110',
+      variant === 'secondary' && 'glass text-fg',
       variant === 'ghost' && 'text-muted hover:bg-hover hover:text-fg',
-      variant === 'danger' && 'bg-danger text-white hover:brightness-110',
+      variant === 'danger' && 'bg-danger text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_6px_16px_-6px_var(--danger)] hover:brightness-110',
       className,
     )}
     {...props}
@@ -36,7 +37,7 @@ export function Tip({ label, children, side = 'bottom' }: { label: ReactNode; ch
         <Tooltip.Content
           side={side}
           sideOffset={6}
-          className="z-50 rounded-md border border-line bg-raised px-2 py-1 text-xs text-fg shadow-lg"
+          className="glass-float liquid-pop z-50 rounded-lg px-2 py-1 text-xs text-fg"
         >
           {label}
         </Tooltip.Content>
@@ -54,11 +55,11 @@ export const IconButton = forwardRef<
       ref={ref}
       aria-label={typeof label === 'string' ? label : undefined}
       className={cn(
-        'inline-flex size-7 shrink-0 items-center justify-center rounded-md transition-colors disabled:pointer-events-none disabled:opacity-35',
+        'liquid inline-flex size-7 shrink-0 items-center justify-center rounded-lg disabled:pointer-events-none disabled:opacity-35',
         tone === 'default' && 'text-muted hover:bg-hover hover:text-fg',
         tone === 'accent' && 'text-accent hover:bg-accent-soft',
         tone === 'danger' && 'text-danger hover:bg-danger-soft',
-        active && 'bg-active text-fg',
+        active && 'liquid-on text-fg',
         className,
       )}
       {...props}
@@ -79,8 +80,8 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
       autoCorrect="off"
       autoCapitalize="off"
       className={cn(
-        'h-7.5 w-full min-w-0 rounded-md border border-line-strong bg-sunken px-2.5 text-[13px] text-fg placeholder:text-faint',
-        'focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent-soft disabled:opacity-50',
+        'h-7.5 w-full min-w-0 rounded-lg border border-line bg-sunken px-2.5 text-[13px] text-fg shadow-[inset_0_1px_2px_rgb(0_0_0/0.06)] transition-[background-color,border-color,box-shadow] duration-200 placeholder:text-faint',
+        'focus:border-accent focus:bg-raised focus:ring-3 focus:ring-accent-soft focus:outline-none disabled:opacity-50',
         mono && 'font-mono text-[12px]',
         className,
       )}
@@ -114,10 +115,10 @@ export function Modal({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px]" />
+        <Dialog.Overlay className="liquid-overlay fixed inset-0 z-40 bg-black/25 backdrop-blur-[6px]" />
         <Dialog.Content
           className={cn(
-            'fixed top-1/2 left-1/2 z-50 flex max-h-[88vh] w-[calc(100vw-48px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl border border-line bg-panel shadow-2xl',
+            'glass-float liquid-pop fixed top-1/2 left-1/2 z-50 flex max-h-[88vh] w-[calc(100vw-48px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl',
             width,
           )}
           onOpenAutoFocus={(e) => {
@@ -151,9 +152,9 @@ export function Modal({
   )
 }
 
-const menuContent = 'z-50 min-w-48 rounded-lg border border-line bg-raised p-1 text-[13px] shadow-xl'
+const menuContent = 'glass-float liquid-pop z-50 min-w-48 rounded-xl p-1.5 text-[13px]'
 const menuItem =
-  'flex h-7 items-center gap-2 rounded-md px-2 text-fg outline-none data-[disabled]:opacity-40 data-[highlighted]:bg-accent data-[highlighted]:text-accent-fg'
+  'flex h-7 items-center gap-2 rounded-lg px-2 text-fg outline-none transition-colors duration-100 data-[disabled]:opacity-40 data-[highlighted]:bg-accent data-[highlighted]:text-accent-fg data-[highlighted]:shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]'
 
 export interface MenuEntry {
   label?: string
@@ -252,14 +253,15 @@ export function Switch({
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={cn(
-          'relative mt-0.5 h-4.5 w-8 shrink-0 rounded-full transition-colors',
+          'group relative mt-0.5 h-4.5 w-8 shrink-0 rounded-full shadow-[inset_0_1px_2px_rgb(0_0_0/0.15)] transition-colors duration-300',
           checked ? 'bg-accent' : 'bg-line-strong',
         )}
       >
+        {/* The thumb stretches while pressed and springs across, like a drop. */}
         <span
           className={cn(
-            'absolute top-0.5 left-0.5 size-3.5 rounded-full bg-white shadow transition-transform',
-            checked && 'translate-x-3.5',
+            'absolute top-0.5 left-0.5 h-3.5 w-3.5 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.3),inset_0_1px_0_rgb(255_255_255)] transition-[translate,width] duration-400 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:w-4.5',
+            checked && 'translate-x-3.5 group-active:translate-x-2.5',
           )}
         />
       </button>
@@ -290,7 +292,7 @@ export function Select({
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        'h-7.5 rounded-md border border-line-strong bg-sunken px-2 text-[13px] text-fg focus:border-accent focus:outline-none disabled:opacity-60',
+        'h-7.5 rounded-lg border border-line bg-sunken px-2 text-[13px] text-fg shadow-[inset_0_1px_2px_rgb(0_0_0/0.06)] focus:border-accent focus:ring-3 focus:ring-accent-soft focus:outline-none disabled:opacity-60',
         className,
       )}
     >

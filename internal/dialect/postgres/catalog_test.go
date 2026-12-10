@@ -247,3 +247,21 @@ type testNetError struct{}
 func (testNetError) Error() string   { return "read tcp: connection reset by peer" }
 func (testNetError) Timeout() bool   { return false }
 func (testNetError) Temporary() bool { return true }
+
+func TestTableSize(t *testing.T) {
+	d, db := testDB(t)
+	ctx := t.Context()
+	if _, err := db.ExecContext(ctx, `INSERT INTO quire_cat.parent SELECT g, 'c' || g FROM generate_series(1, 500) g`); err != nil {
+		t.Fatal(err)
+	}
+	s, err := d.TableSize(ctx, db, "", "quire_cat", "parent")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.DataBytes <= 0 || s.IndexBytes <= 0 || s.TotalBytes < s.DataBytes+s.IndexBytes {
+		t.Fatalf("size = %+v", s)
+	}
+	if len(s.Indexes) != 2 || s.Indexes[0].Name != "parent_code_key" || s.Indexes[1].Name != "parent_pkey" || s.Indexes[0].Bytes <= 0 {
+		t.Fatalf("indexes = %+v", s.Indexes)
+	}
+}

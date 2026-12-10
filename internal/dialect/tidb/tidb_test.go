@@ -108,6 +108,10 @@ func TestCatalog(t *testing.T) {
 			t.Fatalf("%s: %v", up, err)
 		}
 	}
+	// Sizes are estimates; the per-index sizes are unknown (-1) but the names are listed.
+	if s, err := d.TableSize(ctx, db, "quire_cat", "", "child"); err != nil || s.DataBytes < 0 || len(s.Indexes) != 3 || s.Indexes[0].Bytes != -1 {
+		t.Errorf("table size = %+v, %v", s, err)
+	}
 	// A read-only profile still connects (the server has no read-only session).
 	p.ReadOnly = true
 	ro, err := d.Open(ctx, p, "", dialect.Network{})

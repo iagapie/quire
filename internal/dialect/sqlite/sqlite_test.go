@@ -140,3 +140,24 @@ func TestKeyExpressions(t *testing.T) {
 		t.Errorf("keys = %q", got)
 	}
 }
+
+func TestTableSize(t *testing.T) {
+	db := open(t, profile.Profile{ID: "s", Database: filepath.Join(t.TempDir(), "s.db"), Options: map[string]string{"create": "true"}})
+	ctx := t.Context()
+	for _, q := range []string{`CREATE TABLE sized (id INTEGER PRIMARY KEY, name TEXT UNIQUE, note TEXT)`, `CREATE INDEX sized_note ON sized (note)`,
+		`WITH RECURSIVE n(v) AS (SELECT 1 UNION ALL SELECT v + 1 FROM n WHERE v < 200) INSERT INTO sized SELECT v, 'n' || v, 'x' FROM n`} {
+		if _, err := db.ExecContext(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	s, err := (&Driver{}).TableSize(ctx, db, "", "", "sized")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Rows != 200 || s.DataBytes <= 0 || s.IndexBytes <= 0 || s.TotalBytes != s.DataBytes+s.IndexBytes {
+		t.Errorf("size = %+v", s)
+	}
+	if len(s.Indexes) != 2 || s.Indexes[0].Name != "sized_note" || s.Indexes[1].Name != "sqlite_autoindex_sized_1" || s.Indexes[0].Bytes <= 0 {
+		t.Errorf("indexes = %+v", s.Indexes)
+	}
+}

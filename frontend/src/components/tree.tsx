@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { create } from 'zustand'
 import { cn } from '../lib/utils'
 import { ContextMenu, type MenuEntry } from './ui'
+import { SizeHover, SizeTrigger } from './SizeCard'
 
 // Rows of the sidebar tree, and the tables (or collections) picked in it.
 
@@ -56,6 +57,7 @@ export function Row({
   onContext,
   muted,
   title,
+  card,
 }: {
   depth: number
   expandable?: boolean
@@ -77,6 +79,8 @@ export function Row({
   onContext?: () => void
   muted?: boolean
   title?: string
+  /** Shown beside the row while the pointer rests on it (instead of title). */
+  card?: ReactNode
 }) {
   const selected = useSel((s) => s.focus === k)
   const row = (
@@ -85,7 +89,7 @@ export function Row({
       aria-expanded={expandable ? !!open : undefined}
       aria-selected={selected}
       tabIndex={0}
-      title={title}
+      title={card ? undefined : title}
       onClick={(e) => {
         useSel.getState().setFocus(k)
         if (onPick) onPick(e)
@@ -111,8 +115,8 @@ export function Row({
       }}
       onFocus={() => useSel.getState().setFocus(k)}
       className={cn(
-        'group flex h-6.5 items-center gap-1 rounded-md pr-1.5 text-[13px] outline-none',
-        marked ? 'bg-accent-soft text-fg' : selected ? 'bg-active text-fg' : 'hover:bg-hover',
+        'liquid group flex h-6.5 items-center gap-1 rounded-lg pr-1.5 text-[13px] outline-none',
+        marked ? 'bg-accent-soft text-fg' : selected ? 'liquid-on text-fg' : 'hover:bg-hover',
         'focus-visible:ring-1 focus-visible:ring-accent',
         muted && 'text-muted',
       )}
@@ -134,7 +138,9 @@ export function Row({
       {trailing}
     </div>
   )
-  return menu ? <ContextMenu items={menu}>{row}</ContextMenu> : row
+  const trigger = card ? <SizeTrigger>{row}</SizeTrigger> : row
+  const withMenu = menu ? <ContextMenu items={menu}>{trigger}</ContextMenu> : trigger
+  return card ? <SizeHover card={card}>{withMenu}</SizeHover> : withMenu
 }
 
 export function Message({

@@ -28,7 +28,7 @@ export function ResultsPanel({ tab }: { tab: Tab }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-bg">
-      <div ref={strip} className="scroll-x flex h-9 shrink-0 items-end gap-0.5 border-b border-line bg-panel px-2" role="tablist">
+      <div ref={strip} className="scroll-x flex h-9 shrink-0 items-center gap-1 border-b border-line bg-panel px-2" role="tablist">
         <TabButton active={tab.activeResult === OUTPUT_RESULT} onClick={() => updateTab(tab.id, { activeResult: OUTPUT_RESULT })} icon={<TerminalSquare size={12} />}>
           Output
           {tab.output.length > 0 && <span className="rounded bg-sunken px-1 text-[10px] text-muted tabular-nums">{tab.output.length}</span>}
@@ -89,9 +89,8 @@ function TabButton({
       onKeyDown={(e) => e.key === 'Enter' && onClick()}
       onAuxClick={(e) => e.button === 1 && onClose?.()}
       className={cn(
-        'group relative flex h-8 shrink-0 items-center gap-1.5 rounded-t-md px-2.5 text-xs',
-        active ? 'bg-bg text-fg after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-bg' : 'text-muted hover:text-fg',
-        active && 'border border-b-0 border-line',
+        'liquid group flex h-6.5 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs',
+        active ? 'liquid-on text-fg' : 'text-muted hover:bg-hover hover:text-fg',
       )}
     >
       <span className="text-muted">{icon}</span>

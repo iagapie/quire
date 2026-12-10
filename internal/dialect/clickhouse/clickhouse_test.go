@@ -230,3 +230,23 @@ func TestNativeDialerUsesTLS(t *testing.T) {
 		t.Errorf("http dial TLS = %v, transport TLS = %v", isTLS, opt.TLS != nil)
 	}
 }
+
+func TestTableSize(t *testing.T) {
+	d, db := open(t, profile.Profile{Database: "default"})
+	ctx := t.Context()
+	for _, q := range []string{"DROP TABLE IF EXISTS default.quire_sized",
+		"CREATE TABLE default.quire_sized (id UInt64, name String, INDEX by_name name TYPE bloom_filter GRANULARITY 4) ENGINE = MergeTree ORDER BY id",
+		"INSERT INTO default.quire_sized SELECT number, toString(number) FROM numbers(1000)"} {
+		if _, err := db.ExecContext(ctx, q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	t.Cleanup(func() { _, _ = db.ExecContext(context.Background(), "DROP TABLE IF EXISTS default.quire_sized") })
+	s, err := d.TableSize(ctx, db, "default", "", "quire_sized")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Rows != 1000 || s.TotalBytes <= 0 || s.DataBytes <= 0 || len(s.Indexes) != 2 || s.Indexes[0].Name != "PRIMARY KEY" || s.Indexes[1].Name != "by_name" {
+		t.Errorf("size = %+v", s)
+	}
+}
