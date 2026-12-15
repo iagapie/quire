@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -128,7 +129,9 @@ func (s *Settings) Apply() {
 	for t, item := range radios {
 		item.SetChecked(t == theme)
 	}
-	if len(radios) > 0 {
+	// Not on Linux: SetChecked already moved the mark there, and Wails would rebuild the
+	// menu off the GTK main thread, which loses the mark and can corrupt memory.
+	if len(radios) > 0 && runtime.GOOS != "linux" {
 		if menu := app.Menu.GetApplicationMenu(); menu != nil {
 			menu.Update()
 		}

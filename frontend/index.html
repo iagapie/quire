@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Quire</title>
     <script>
+      // WebKitGTK does not blur behind translucent surfaces; index.css makes popups solid.
+      if (/Linux/.test(navigator.platform)) document.documentElement.classList.add('linux')
       // Apply the saved theme before the first paint to avoid a flash.
       try {
         var pref = JSON.parse(localStorage.getItem('quire.theme') || '"system"')

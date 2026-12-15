@@ -48,6 +48,7 @@
   --panel: rgb(255 255 255 / 0.42);
   --sunken: rgb(15 23 42 / 0.045);
   --raised: rgb(255 255 255 / 0.74);
+  --float: var(--raised);
   --hover: rgb(15 23 42 / 0.05);
   --active: rgb(15 23 42 / 0.085);
   --line: rgb(15 23 42 / 0.09);
@@ -120,6 +121,14 @@
   --syn-type: #93c5fd;
   --syn-comment: #6b6b76;
   color-scheme: dark;
+}
+
+/* Without a blur behind them (see index.html), popups and dialogs must hide the page. */
+.linux {
+  --float: #fdfdfe;
+}
+.linux.dark {
+  --float: #23242b;
 }
 
 html,
@@ -360,7 +369,7 @@ button {
   }
   /* Floating layers (menus, tooltips, popovers, dialogs) lift off with a thicker rim. */
   .glass-float {
-    background: var(--raised);
+    background: var(--float);
     border: 1px solid var(--glass-edge);
     box-shadow: var(--glass-shine), var(--glass-shadow);
     -webkit-backdrop-filter: blur(28px) saturate(190%);

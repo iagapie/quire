@@ -69,7 +69,7 @@ export const editorTheme = EditorView.theme({
   '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--fg)' },
   '.cm-matchingBracket': { backgroundColor: 'var(--accent-soft)', outline: '1px solid color-mix(in srgb, var(--accent) 50%, transparent)' },
   '.cm-selectionMatch': { backgroundColor: 'var(--active)' },
-  '.cm-tooltip': { backgroundColor: 'var(--raised)', border: '1px solid var(--line)', borderRadius: '8px', overflow: 'hidden' },
+  '.cm-tooltip': { backgroundColor: 'var(--float)', border: '1px solid var(--line)', borderRadius: '8px', overflow: 'hidden' },
   '.cm-tooltip-autocomplete > ul > li': { padding: '3px 8px !important', fontFamily: 'var(--font-mono)' },
   '.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' },
   '.cm-completionDetail': { opacity: 0.6, fontStyle: 'normal', marginLeft: '8px' },
