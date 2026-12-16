@@ -165,6 +165,11 @@ func (d *Driver) Version(ctx context.Context, q dialect.Querier) (string, error)
 	return v, err
 }
 
+// BuildQuery reads the commit the library was built from.
+func (d *Driver) BuildQuery() string {
+	return "SELECT library_version || ' ' || source_id FROM pragma_version()"
+}
+
 // Current returns the database and schema of a new connection.
 func (d *Driver) Current(ctx context.Context, q dialect.Querier) (string, string, error) {
 	var db, schema string

@@ -223,6 +223,11 @@ func (d *Driver) Version(ctx context.Context, q dialect.Querier) (string, error)
 	return v, err
 }
 
+// BuildQuery reads the version with the platform and compiler of the build.
+func (d *Driver) BuildQuery() string {
+	return "SELECT version()"
+}
+
 // Transient reports network failures and server states worth retrying.
 func (d *Driver) Transient(err error) bool {
 	if err == nil {

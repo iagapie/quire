@@ -175,6 +175,12 @@ type SQLDriver interface {
 	Transient(err error) bool
 }
 
+// BuildReporter is implemented by drivers whose server describes its build (edition,
+// commit, platform). BuildQuery returns rows of one text column, the lines to show.
+type BuildReporter interface {
+	BuildQuery() string
+}
+
 // PerDatabase is implemented by drivers whose connections are bound to one database
 // (PostgreSQL), so a pool is opened per database.
 type PerDatabase interface {

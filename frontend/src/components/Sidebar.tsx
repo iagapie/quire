@@ -56,7 +56,7 @@ import { useTheme, type ThemePref } from '../lib/theme'
 import { IconButton, Kbd, Spinner, Tip, type MenuEntry } from './ui'
 import { Message, Row, markedIn, same, useSel } from './tree'
 import { confirmAction } from './Confirm'
-import { SizeCard } from './SizeCard'
+import { ServerCard, SizeCard } from './SizeCard'
 import { openLibrary } from './Library'
 
 /** Tables of a schema in tree order. */
@@ -339,6 +339,7 @@ function ConnectionNode({ profile, filter }: { profile: Profile; filter: string 
 
   const dbs = node?.items ?? []
   const host = profile.driver === 'sqlite' ? profile.database || ':memory:' : profile.host || (profile.hasUri ? 'connection string' : 'localhost')
+  const title = `${info?.label ?? profile.driver} · ${host}`
 
   return (
     <div
@@ -361,7 +362,8 @@ function ConnectionNode({ profile, filter }: { profile: Profile; filter: string 
             </span>
           }
           label={<span className={cn('font-medium', !session && 'text-muted')}>{profile.name}</span>}
-          title={`${info?.label ?? profile.driver} · ${host}`}
+          title={title}
+          card={session?.serverVersion || session?.serverBuild ? <ServerCard session={session} subtitle={title} /> : undefined}
           trailing={
             <span className="flex items-center gap-1.5">
               {profile.readOnly && <span className="rounded bg-sunken px-1 text-[10px] text-faint">RO</span>}

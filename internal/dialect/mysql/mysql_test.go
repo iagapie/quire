@@ -166,6 +166,9 @@ func TestCatalog(t *testing.T) {
 			if v, err := d.Version(ctx, db); err != nil || v == "" {
 				t.Errorf("version = %q, %v", v, err)
 			}
+			if b, err := dialect.Strings(ctx, db, d.BuildQuery()); err != nil || len(b) == 0 || b[0] == "" {
+				t.Errorf("build = %q, %v", b, err)
+			}
 			// Index DDL round trip.
 			stmt, err := d.CreateIndex("shop", "", dialect.Index{Name: "by_code", Table: "parent", Unique: true, Columns: []dialect.IndexColumn{{Name: "code"}}}, false, true)
 			if err != nil {

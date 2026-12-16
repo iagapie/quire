@@ -164,6 +164,9 @@ func TestCatalog(t *testing.T) {
 	if v, err := d.Version(ctx, db); err != nil || !strings.HasPrefix(v, "16.") {
 		t.Errorf("version = %q, %v", v, err)
 	}
+	if b, err := dialect.Strings(ctx, db, d.BuildQuery()); err != nil || len(b) == 0 || b[0] == "" {
+		t.Errorf("build = %q, %v", b, err)
+	}
 	if v, ok := d.FormatValue("UNIQUEIDENTIFIER", mustGUID(t, db)); !ok || v != "6F9619FF-8B86-D011-B42D-00C04FC964FF" {
 		t.Errorf("guid = %s", v)
 	}

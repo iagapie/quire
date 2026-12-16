@@ -264,6 +264,11 @@ func (d *Driver) Version(ctx context.Context, q dialect.Querier) (string, error)
 	return v, err
 }
 
+// BuildQuery reads the release, build date, edition and operating system.
+func (d *Driver) BuildQuery() string {
+	return "SELECT @@VERSION"
+}
+
 // Current returns the database and the default schema of a new connection.
 func (d *Driver) Current(ctx context.Context, q dialect.Querier) (string, string, error) {
 	var db, schema sql.NullString

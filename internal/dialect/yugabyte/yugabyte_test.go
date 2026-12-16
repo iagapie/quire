@@ -73,6 +73,9 @@ func TestCatalog(t *testing.T) {
 	if v, err := d.Version(ctx, db); err != nil || !strings.Contains(v, "(PostgreSQL ") {
 		t.Errorf("version = %q, %v", v, err)
 	}
+	if b, err := dialect.Strings(ctx, db, d.BuildQuery()); err != nil || len(b) == 0 || b[0] == "" {
+		t.Errorf("build = %q, %v", b, err)
+	}
 	objs, err := d.Objects(ctx, db, "", "quire_cat")
 	if err != nil || len(objs) != 3 {
 		t.Errorf("objects = %+v, %v", objs, err)

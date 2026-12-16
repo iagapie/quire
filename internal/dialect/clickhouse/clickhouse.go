@@ -184,6 +184,12 @@ func (d *Driver) Version(ctx context.Context, q dialect.Querier) (string, error)
 	return v, err
 }
 
+// BuildQuery reads the release, commit and platform.
+func (d *Driver) BuildQuery() string {
+	return `SELECT concat(name, ': ', value) FROM system.build_options
+WHERE name IN ('VERSION_FULL', 'GIT_HASH', 'BUILD_TYPE', 'SYSTEM', 'SYSTEM_PROCESSOR') ORDER BY name`
+}
+
 // Current returns the database of a new connection.
 func (d *Driver) Current(ctx context.Context, q dialect.Querier) (string, string, error) {
 	var db string

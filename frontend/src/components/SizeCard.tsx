@@ -1,12 +1,13 @@
 import { forwardRef, useEffect, useState, type ReactElement, type ReactNode } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { Database, KeyRound } from 'lucide-react'
-import { errorMessage, type TableSize } from '../lib/api'
+import { Database, KeyRound, Server } from 'lucide-react'
+import { errorMessage, type SessionInfo, type TableSize } from '../lib/api'
 import { formatBytes, formatNumber } from '../lib/utils'
 import { Spinner } from './ui'
 
-// The size popup of a table or collection in the sidebar: total, data, indexes, and
-// each index, read when the pointer rests on the row.
+// The popups of the sidebar rows. A table or collection shows its size: total, data,
+// indexes, and each index, read when the pointer rests on the row. A connection shows
+// its server version and build.
 
 const TTL_MS = 60_000
 const MAX_INDEXES = 10
@@ -24,7 +25,7 @@ function cachedSize(key: string, load: () => Promise<TableSize>): Promise<TableS
 
 const bytes = (n: number) => (n >= 0 ? formatBytes(n) : '—')
 
-/** Wraps a tree row: resting the pointer on it opens the size card beside it. */
+/** Wraps a tree row: resting the pointer on it opens the card beside it. */
 export function SizeHover({ children, card }: { children: ReactElement; card: ReactNode }) {
   return (
     <Tooltip.Root delayDuration={450}>
@@ -58,6 +59,39 @@ export const SizeTrigger = forwardRef<HTMLButtonElement, Tooltip.TooltipTriggerP
   />
 ))
 SizeTrigger.displayName = 'SizeTrigger'
+
+function CardHeader({ icon, name, subtitle }: { icon: ReactNode; name: string; subtitle?: ReactNode }) {
+  return (
+    <div className="flex items-start gap-2">
+      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">{icon}</span>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[13px] font-semibold">{name}</div>
+        {subtitle && <div className="truncate text-[11px] text-faint">{subtitle}</div>}
+      </div>
+    </div>
+  )
+}
+
+/** The server version and build, read when the connection opened. */
+export function ServerCard({ session, subtitle }: { session: SessionInfo; subtitle: string }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <CardHeader icon={<Server size={13} />} name={session.name} subtitle={subtitle} />
+      {session.serverVersion && (
+        <div>
+          <div className="text-[11px] tracking-wide text-faint uppercase">Version</div>
+          <div className="text-[15px] leading-tight font-semibold break-words">{session.serverVersion}</div>
+        </div>
+      )}
+      {session.serverBuild && (
+        <div className="border-t border-line pt-2.5">
+          <div className="text-[11px] tracking-wide text-faint uppercase">Build</div>
+          <div className="mt-0.5 font-mono text-[11px] break-words whitespace-pre-line text-muted">{session.serverBuild}</div>
+        </div>
+      )}
+    </div>
+  )
+}
 
 export function SizeCard({
   cacheKey,
@@ -94,15 +128,7 @@ export function SizeCard({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-start gap-2">
-        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-          <Database size={13} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-[13px] font-semibold">{name}</div>
-          {subtitle && <div className="truncate text-[11px] text-faint">{subtitle}</div>}
-        </div>
-      </div>
+      <CardHeader icon={<Database size={13} />} name={name} subtitle={subtitle} />
 
       {error ? (
         <p className="text-muted">{/not supported/i.test(error) ? 'This database does not report table sizes.' : error}</p>

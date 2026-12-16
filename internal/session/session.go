@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"net"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -45,6 +46,8 @@ type Session struct {
 	Database string
 	Schema   string
 	Version  string
+	// Build describes the server build; empty when the user may not read it.
+	Build string
 
 	tunnel   *tunnel.Dialer
 	network  dialect.Network
@@ -118,6 +121,11 @@ func Open(ctx context.Context, id string, p profile.Profile, o Options) (*Sessio
 	s.pools[""] = db
 	if v, err := sd.Version(pingCtx, db); err == nil {
 		s.Version = v
+	}
+	if b, ok := sd.(dialect.BuildReporter); ok {
+		if lines, err := dialect.Strings(pingCtx, db, b.BuildQuery()); err == nil {
+			s.Build = strings.TrimSpace(strings.Join(lines, "\n"))
+		}
 	}
 	if d, sc, err := sd.Current(pingCtx, db); err == nil {
 		s.Database, s.Schema = d, sc

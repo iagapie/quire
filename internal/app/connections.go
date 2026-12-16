@@ -55,6 +55,7 @@ type SessionInfo struct {
 	Schema        string `json:"schema"`
 	Health        string `json:"health"`
 	ServerVersion string `json:"serverVersion"`
+	ServerBuild   string `json:"serverBuild"`
 	SSH           bool   `json:"ssh"`
 }
 
@@ -308,7 +309,7 @@ func docInfo(s *docsession.Session) SessionInfo {
 	return SessionInfo{
 		ID: s.ID, ProfileID: p.ID, Name: p.Name, Color: p.Color, Driver: p.Driver, Host: s.Host, User: p.User,
 		ReadOnly: p.ReadOnly, Database: s.DefaultDatabase(), Health: string(s.Health()),
-		ServerVersion: s.Version, SSH: p.SSH.Enabled,
+		ServerVersion: s.Version, ServerBuild: s.Build, SSH: p.SSH.Enabled,
 	}
 }
 
@@ -317,7 +318,7 @@ func info(s *session.Session) SessionInfo {
 	return SessionInfo{
 		ID: s.ID, ProfileID: p.ID, Name: p.Name, Color: p.Color, Driver: p.Driver, Host: s.Host, User: p.User,
 		ReadOnly: p.ReadOnly, Database: s.Database, Schema: s.Schema, Health: string(s.Health()),
-		ServerVersion: s.Version, SSH: p.SSH.Enabled,
+		ServerVersion: s.Version, ServerBuild: s.Build, SSH: p.SSH.Enabled,
 	}
 }
 

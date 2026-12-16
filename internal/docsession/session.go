@@ -50,6 +50,8 @@ type Session struct {
 	// Host is the server shown in the UI.
 	Host    string
 	Version string
+	// Build describes the server build; empty when the user may not read it.
+	Build string
 
 	tunnel   *tunnel.Dialer
 	onHealth func(Health)
@@ -123,7 +125,7 @@ func Open(ctx context.Context, id string, p profile.Profile, o Options) (*Sessio
 		s.closeTunnel()
 		return nil, fmt.Errorf("server not reachable: %w", err)
 	}
-	s.Version = s.serverVersion(pingCtx)
+	s.Version, s.Build = s.serverInfo(pingCtx)
 	return s, nil
 }
 
@@ -137,14 +139,36 @@ func (s *Session) pingDB() string {
 	return "admin"
 }
 
-func (s *Session) serverVersion(ctx context.Context) string {
+// serverInfo returns the version and build of the server, empty when it does not say.
+func (s *Session) serverInfo(ctx context.Context) (version, build string) {
 	var res struct {
-		Version string `bson:"version"`
+		Version    string   `bson:"version"`
+		GitVersion string   `bson:"gitVersion"`
+		Modules    []string `bson:"modules"`
+		OpenSSL    struct {
+			Running string `bson:"running"`
+		} `bson:"openssl"`
+		Env struct {
+			DistMod string `bson:"distmod"`
+			Arch    string `bson:"target_arch"`
+			OS      string `bson:"target_os"`
+		} `bson:"buildEnvironment"`
 	}
 	if err := s.Client.Database(s.pingDB()).RunCommand(ctx, bson.D{{Key: "buildInfo", Value: 1}}).Decode(&res); err != nil {
-		return ""
+		return "", ""
 	}
-	return res.Version
+	var lines []string
+	for _, l := range [][2]string{
+		{"Git", res.GitVersion},
+		{"Modules", strings.Join(res.Modules, ", ")},
+		{"Platform", strings.Join(strings.Fields(res.Env.OS+" "+res.Env.DistMod+" "+res.Env.Arch), " ")},
+		{"TLS", res.OpenSSL.Running},
+	} {
+		if l[1] != "" {
+			lines = append(lines, l[0]+": "+l[1])
+		}
+	}
+	return res.Version, strings.Join(lines, "\n")
 }
 
 // Health returns the current connectivity state.

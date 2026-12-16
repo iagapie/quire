@@ -48,6 +48,11 @@ func (d *Driver) Version(ctx context.Context, q dialect.Querier) (string, error)
 	return v, err
 }
 
+// BuildQuery reads the release, edition, commit and build time.
+func (d *Driver) BuildQuery() string {
+	return "SELECT tidb_version()"
+}
+
 // Transient adds TiDB's retryable errors: write conflicts, region and TiKV
 // unavailability, and lock timeouts of optimistic transactions.
 func (d *Driver) Transient(err error) bool {

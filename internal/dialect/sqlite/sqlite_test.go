@@ -150,6 +150,9 @@ func TestTableSize(t *testing.T) {
 			t.Fatalf("%s: %v", q, err)
 		}
 	}
+	if b, err := dialect.Strings(ctx, db, (&Driver{}).BuildQuery()); err != nil || len(b) != 1 || b[0] == "" {
+		t.Errorf("build = %q, %v", b, err)
+	}
 	s, err := (&Driver{}).TableSize(ctx, db, "", "", "sized")
 	if err != nil {
 		t.Fatal(err)

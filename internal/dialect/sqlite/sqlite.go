@@ -151,6 +151,11 @@ func (d *Driver) Version(ctx context.Context, q dialect.Querier) (string, error)
 	return v, err
 }
 
+// BuildQuery reads the check-in the library was built from.
+func (d *Driver) BuildQuery() string {
+	return "SELECT sqlite_source_id()"
+}
+
 // Transient reports a busy or locked database, which clears up on its own.
 func (d *Driver) Transient(err error) bool {
 	if err == nil {

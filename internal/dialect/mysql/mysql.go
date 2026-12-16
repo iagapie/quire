@@ -218,6 +218,11 @@ func (d *Driver) Version(ctx context.Context, q dialect.Querier) (string, error)
 	return v, err
 }
 
+// BuildQuery reads the distribution and the platform it was built for.
+func (d *Driver) BuildQuery() string {
+	return "SELECT CONCAT(@@version_comment, ' on ', @@version_compile_os, ' (', @@version_compile_machine, ')')"
+}
+
 // Current returns the default database of a new connection.
 func (d *Driver) Current(ctx context.Context, q dialect.Querier) (string, string, error) {
 	var db sql.NullString

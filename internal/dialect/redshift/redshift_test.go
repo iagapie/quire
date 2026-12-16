@@ -107,4 +107,7 @@ func TestCatalogOnPostgres(t *testing.T) {
 	if v, err := d.Version(ctx, db); err != nil || v == "" {
 		t.Errorf("version = %q, %v", v, err)
 	}
+	if b, err := dialect.Strings(ctx, db, d.BuildQuery()); err != nil || len(b) == 0 || b[0] == "" {
+		t.Errorf("build = %q, %v", b, err)
+	}
 }

@@ -235,7 +235,7 @@ func TestIntegrationConnectionLifecycle(t *testing.T) {
 	}
 
 	info, err := c.Connect(ctx, id)
-	if err != nil || info.Health != "online" || info.ServerVersion == "" || info.Database != "shop" {
+	if err != nil || info.Health != "online" || info.ServerVersion == "" || info.ServerBuild == "" || info.Database != "shop" {
 		t.Fatalf("Connect = %+v, %v", info, err)
 	}
 	again, err := c.Connect(ctx, id)

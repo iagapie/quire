@@ -254,6 +254,11 @@ func (d *Driver) Version(ctx context.Context, q dialect.Querier) (string, error)
 	return v, err
 }
 
+// BuildQuery reads the release and edition.
+func (d *Driver) BuildQuery() string {
+	return "SELECT banner FROM v$version"
+}
+
 // Current returns the database name and the current schema.
 func (d *Driver) Current(ctx context.Context, q dialect.Querier) (string, string, error) {
 	var db, schema sql.NullString
